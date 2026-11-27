@@ -1,0 +1,32 @@
+# Fly.io configuration (https://fly.io/docs/reference/configuration/)
+# App names are global on Fly.io: change "app" to something unique, or let
+# `fly launch` rewrite this file for you.
+
+app = "java-springboot-backend-demo"
+primary_region = "bom"   # Mumbai. List regions with: fly platform regions
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  SPRING_PROFILES_ACTIVE = "prod"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"     # stop idle machines to save cost
+  auto_start_machines = true      # start again on the next request
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "40s"
+    interval = "15s"
+    timeout = "5s"
+    method = "GET"
+    path = "/actuator/health/readiness"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

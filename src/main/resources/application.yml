@@ -1,0 +1,43 @@
+# Every value can be overridden with an environment variable, either through
+# the explicit ${ENV_VAR:default} placeholders below or through Spring's
+# relaxed binding (e.g. SERVER_PORT, MANAGEMENT_SERVER_PORT).
+
+app:
+  name: ${APP_NAME:java-springboot-backend-demo}
+  version: '@project.version@'   # filled in from pom.xml at build time
+  cors:
+    # Comma-separated list of allowed browser origins (patterns allowed).
+    # "*" is fine for a public demo API; restrict it in production.
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:*}
+
+server:
+  # Render, Railway, Fly.io, Heroku and Cloud Run inject PORT.
+  port: ${PORT:8080}
+  shutdown: graceful
+  # Trust X-Forwarded-* headers from the platform's load balancer / reverse proxy
+  forward-headers-strategy: framework
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: ${app.name}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      # /actuator/health/liveness and /actuator/health/readiness
+      probes:
+        enabled: true
+      show-details: never
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}

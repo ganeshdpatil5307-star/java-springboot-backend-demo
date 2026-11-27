@@ -1,0 +1,15 @@
+target
+.git
+.github
+.idea
+.vscode
+*.iml
+*.log
+.env
+.env.*
+!.env.example
+Dockerfile
+.dockerignore
+README.md
+fly.toml
+render.yaml

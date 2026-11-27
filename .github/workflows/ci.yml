@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test
+        run: ./mvnw -B verify
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t java-springboot-backend-demo:ci .
+      - name: Smoke test container
+        run: |
+          docker run -d --name api -p 8080:8080 java-springboot-backend-demo:ci
+          for i in $(seq 1 60); do curl -fsS http://localhost:8080/actuator/health/readiness && break; sleep 2; done
+          curl -fsS http://localhost:8080/api/items
+          curl -fsS -X POST http://localhost:8080/api/items \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"CI item","price":1.5,"quantity":2}'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/items \
+            -H 'Content-Type: application/json' -d '{}')
+          test "$code" = "400"
+          docker logs api | tail -n 20
+          docker rm -f api

@@ -1,0 +1,12 @@
+# Activated with SPRING_PROFILES_ACTIVE=prod (the Docker image does this by default).
+
+logging:
+  # One JSON object per log line (Elastic Common Schema), which most log
+  # platforms parse automatically. Remove this block for plain-text logs.
+  structured:
+    format:
+      console: ecs
+
+spring:
+  main:
+    banner-mode: off
